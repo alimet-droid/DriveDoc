@@ -186,24 +186,37 @@ class DriveAuthManager(
      */
     suspend fun requestDriveAuthorization(activity: Activity): DriveAuthOutcome {
         val selectedAccount: Account? = try {
-            val webClientId = activity.getString(R.string.default_web_client_id)
-            val signInOption = GetSignInWithGoogleOption.Builder(serverClientId = webClientId).build()
-            val credentialRequest = GetCredentialRequest.Builder()
-                .addCredentialOption(signInOption)
-                .build()
-
-            val response = credentialManager.getCredential(activity, credentialRequest)
-            val cred = response.credential
-            if (cred is CustomCredential &&
-                cred.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
-            ) {
-                val googleId = GoogleIdTokenCredential.createFrom(cred.data)
-                googleId.id.takeIf { it.isNotBlank() }?.let { email ->
-                    savePendingAccountEmail(email)
-                    Account(email, "com.google")
-                }
+            val webClientIdResId = activity.resources.getIdentifier(
+                "default_web_client_id",
+                "string",
+                activity.packageName
+            )
+            val webClientId = if (webClientIdResId != 0) {
+                activity.getString(webClientIdResId).trim()
             } else {
+                ""
+            }
+            if (webClientId.isEmpty()) {
                 null
+            } else {
+                val signInOption = GetSignInWithGoogleOption.Builder(serverClientId = webClientId).build()
+                val credentialRequest = GetCredentialRequest.Builder()
+                    .addCredentialOption(signInOption)
+                    .build()
+
+                val response = credentialManager.getCredential(activity, credentialRequest)
+                val cred = response.credential
+                if (cred is CustomCredential &&
+                    cred.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+                ) {
+                    val googleId = GoogleIdTokenCredential.createFrom(cred.data)
+                    googleId.id.takeIf { it.isNotBlank() }?.let { email ->
+                        savePendingAccountEmail(email)
+                        Account(email, "com.google")
+                    }
+                } else {
+                    null
+                }
             }
         } catch (e: GetCredentialCancellationException) {
             Log.w(TAG, "Google Sign-In flow cancelled or dismissed: ${e.message}", e)
