@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <cache-path
+        name="shared_docs"
+        path="doc_cache/" />
+    <cache-path
+        name="vault_preview"
+        path="vault_preview/" />
+    <cache-path
+        name="archive_preview"
+        path="archive_preview/" />
+    <external-path
+        name="device_external_storage"
+        path="." />
+    <external-files-path
+        name="local_storage"
+        path="." />
+    <files-path
+        name="internal_storage"
+        path="." />
+    <root-path
+        name="mounted_volumes"
+        path="." />
+</paths>

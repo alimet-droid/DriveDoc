@@ -1,0 +1,8 @@
+{
+  "name": "DriveDoc",
+  "description": "Google Drive klasörlerinizdeki videoları Drive önizleme oluşturmadan önce bile anında küçük resimle gösteren ve oynatan video oynatıcı.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
