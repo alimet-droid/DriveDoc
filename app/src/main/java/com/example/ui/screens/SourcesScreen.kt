@@ -116,8 +116,6 @@ private const val ACTION_USB_HOST_PERMISSION = "com.example.drivecine.USB_HOST_P
 
 @Composable
 fun SourcesManagerContent(
-    user: DriveUser,
-    isGoogleDriveConnected: Boolean,
     activeSourceId: String,
     localStorageStats: LocalStorageStats,
     mountedRemovableVolumes: List<MountedStorageVolume>,
@@ -128,7 +126,6 @@ fun SourcesManagerContent(
     hasUsbTreePermission: (String) -> Boolean,
     onRequestAllFilesAccess: () -> Unit,
     onOpenMountedVolume: (MountedStorageVolume) -> Unit,
-    onConnectGoogleDrive: () -> Unit,
     onSelectSource: (String) -> Unit,
     onSaveSource: (MediaSourceConfig) -> Unit,
     onDeleteSource: (String) -> Unit,
@@ -261,246 +258,20 @@ fun SourcesManagerContent(
             .fillMaxSize()
             .testTag("sources_manager_list")
     ) {
-        // 1. Google Drive Cloud Card
+        // 1. Dahili Hafıza (Internal Storage)
         item {
             SourcesSectionTitle(
-                title = stringResource(R.string.sources_cloud_section),
+                title = stringResource(R.string.sources_internal_storage_section),
                 accent = CinemaAmber
             )
         }
 
         item {
-            val isActive = isGoogleDriveConnected && activeSourceId == MediaSourceConfig.GOOGLE_DRIVE_ID
-            Surface(
-                onClick = {
-                    if (isGoogleDriveConnected) {
-                        onSelectSource(MediaSourceConfig.GOOGLE_DRIVE_ID)
-                    } else {
-                        onConnectGoogleDrive()
-                    }
-                },
-                shape = RoundedCornerShape(dimens.cardCorner),
-                color = if (isActive) CinemaAmberContainer.copy(alpha = 0.45f) else ObsidianSurface,
-                border = BorderStroke(
-                    width = 1.dp,
-                    color = if (isActive) CinemaAmber else MaterialTheme.colorScheme.outlineVariant
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("source_card_google_drive")
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(dimens.cardPadding),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(if (dimens.isCompactPhone) 10.dp else 12.dp)
-                ) {
-                    SourceIconBadge(
-                        icon = Icons.Rounded.CloudDone,
-                        accent = CinemaAmber
-                    )
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Google Drive",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            text = if (isGoogleDriveConnected) {
-                                user.emailAddress.ifBlank { user.displayName }
-                            } else {
-                                stringResource(R.string.sources_drive_connect_hint)
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                    if (isActive) {
-                        Icon(
-                            imageVector = Icons.Rounded.CheckCircle,
-                            contentDescription = null,
-                            tint = CinemaAmber,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    } else {
-                        Icon(
-                            imageVector = Icons.Rounded.ChevronRight,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-        }
-
-        // Quick-Connect Popular Cloud Presets via WebDAV (Yandex Disk, Nextcloud, pCloud, Koofr)
-        item {
-            Spacer(modifier = Modifier.height(4.dp))
-            SourcesSectionTitle(
-                title = stringResource(R.string.sources_cloud_presets_section),
-                accent = CloudCyan
-            )
-        }
-
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    CloudWebDavPresetCard(
-                        title = "Yandex Disk",
-                        accent = Color(0xFFFFCC00),
-                        testTag = "preset_yandex_disk",
-                        modifier = Modifier.weight(1f),
-                        onClick = {
-                            editingWebDavSource = MediaSourceConfig(
-                                id = "",
-                                type = MediaSourceType.WEBDAV,
-                                name = "Yandex Disk",
-                                baseUrl = "https://webdav.yandex.com"
-                            )
-                            showWebDavDialog = true
-                        }
-                    )
-                    CloudWebDavPresetCard(
-                        title = "Nextcloud",
-                        accent = Color(0xFF0082C9),
-                        testTag = "preset_nextcloud",
-                        modifier = Modifier.weight(1f),
-                        onClick = {
-                            editingWebDavSource = MediaSourceConfig(
-                                id = "",
-                                type = MediaSourceType.WEBDAV,
-                                name = "Nextcloud",
-                                baseUrl = "https://sunucunuz/remote.php/dav/files/kullanici/"
-                            )
-                            showWebDavDialog = true
-                        }
-                    )
-                }
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    CloudWebDavPresetCard(
-                        title = "pCloud",
-                        accent = Color(0xFF17BEBB),
-                        testTag = "preset_pcloud",
-                        modifier = Modifier.weight(1f),
-                        onClick = {
-                            editingWebDavSource = MediaSourceConfig(
-                                id = "",
-                                type = MediaSourceType.WEBDAV,
-                                name = "pCloud",
-                                baseUrl = "https://ewebdav.pcloud.com"
-                            )
-                            showWebDavDialog = true
-                        }
-                    )
-                    CloudWebDavPresetCard(
-                        title = "Koofr",
-                        accent = Color(0xFF4CAF50),
-                        testTag = "preset_koofr",
-                        modifier = Modifier.weight(1f),
-                        onClick = {
-                            editingWebDavSource = MediaSourceConfig(
-                                id = "",
-                                type = MediaSourceType.WEBDAV,
-                                name = "Koofr",
-                                baseUrl = "https://app.koofr.net/dav/Koofr"
-                            )
-                            showWebDavDialog = true
-                        }
-                    )
-                }
-            }
-        }
-
-        // 2. Add New Connection Options (WebDAV, HTTP/HTTPS, NAS/SMB, Native Android File Manager USB)
-        item {
-            Spacer(modifier = Modifier.height(4.dp))
-            SourcesSectionTitle(
-                title = stringResource(R.string.sources_add_section),
-                accent = CloudCyan
-            )
-        }
-
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                AddConnectionTile(
-                    icon = Icons.Rounded.Language,
-                    accent = CloudCyan,
-                    title = stringResource(R.string.source_add_webdav_title),
-                    subtitle = stringResource(R.string.source_add_webdav_desc),
-                    testTag = "add_webdav_source_button",
-                    onClick = {
-                        editingWebDavSource = MediaSourceConfig(
-                            id = "",
-                            type = MediaSourceType.WEBDAV,
-                            name = "",
-                            baseUrl = "https://"
-                        )
-                        showWebDavDialog = true
-                    }
-                )
-
-                AddConnectionTile(
-                    icon = Icons.Rounded.Dns,
-                    accent = CinemaAmber,
-                    title = stringResource(R.string.source_add_http_title),
-                    subtitle = stringResource(R.string.source_add_http_desc),
-                    testTag = "add_http_source_button",
-                    onClick = {
-                        editingWebDavSource = MediaSourceConfig(
-                            id = "",
-                            type = MediaSourceType.HTTP_SERVER,
-                            name = "",
-                            baseUrl = "http://"
-                        )
-                        showWebDavDialog = true
-                    }
-                )
-
-                AddConnectionTile(
-                    icon = Icons.Rounded.Storage,
-                    accent = ReelCoral,
-                    title = stringResource(R.string.source_add_smb_title),
-                    subtitle = stringResource(R.string.source_add_smb_desc),
-                    testTag = "add_smb_source_button",
-                    onClick = {
-                        editingSmbSource = MediaSourceConfig(
-                            id = "",
-                            type = MediaSourceType.SMB_NAS,
-                            name = "",
-                            port = 445
-                        )
-                        showSmbDialog = true
-                    }
-                )
-            }
-        }
-
-        // Dedicated Internal Storage ("Dahili Depolama") section (zero broad permissions)
-        item {
-            Spacer(modifier = Modifier.height(4.dp))
-            SourcesSectionTitle(
-                title = stringResource(R.string.sources_internal_storage_section),
-                accent = CloudCyan
-            )
-        }
-
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(dimens.itemSpacing)) {
                 val isLocalActive = activeSourceId == MediaSourceConfig.LOCAL_DEVICE_ID
                 Surface(
                     onClick = { onSelectSource(MediaSourceConfig.LOCAL_DEVICE_ID) },
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(dimens.cardCorner),
                     color = if (isLocalActive) CinemaAmberContainer.copy(alpha = 0.45f) else ObsidianSurface,
                     border = BorderStroke(
                         width = 1.dp,
@@ -513,12 +284,12 @@ fun SourcesManagerContent(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                            .padding(dimens.cardPadding),
+                        verticalArrangement = Arrangement.spacedBy(if (dimens.isCompactPhone) 8.dp else 10.dp)
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            horizontalArrangement = Arrangement.spacedBy(if (dimens.isCompactPhone) 10.dp else 12.dp)
                         ) {
                             SourceIconBadge(
                                 icon = Icons.Rounded.PhoneAndroid,
@@ -601,52 +372,6 @@ fun SourcesManagerContent(
                     }
                 }
 
-                // Directly mounted removable USB drives / SD cards (opened in-app without Android file picker)
-                mountedRemovableVolumes.forEach { vol ->
-                    Surface(
-                        onClick = { onOpenMountedVolume(vol) },
-                        shape = RoundedCornerShape(14.dp),
-                        color = ObsidianSurface,
-                        border = BorderStroke(1.dp, CinemaAmber.copy(alpha = 0.55f)),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("source_mounted_usb_${vol.id}")
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            SourceIconBadge(icon = Icons.Rounded.Usb, accent = CinemaAmber)
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = vol.name,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                val freeStr = FormatUtils.formatFileSize(vol.freeBytes).ifEmpty { "-" }
-                                val totalStr = FormatUtils.formatFileSize(vol.totalBytes).ifEmpty { "-" }
-                                Text(
-                                    text = "${vol.rootPath} • $freeStr boş / $totalStr",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                            Icon(
-                                imageVector = Icons.Rounded.ChevronRight,
-                                contentDescription = null,
-                                tint = CinemaAmber
-                            )
-                        }
-                    }
-                }
-
                 AddConnectionTile(
                     icon = Icons.Rounded.FolderOpen,
                     accent = CloudCyan,
@@ -713,7 +438,104 @@ fun SourcesManagerContent(
             }
         }
 
-        // Direct USB Host Mass Storage Disks (APFS Encrypted, APFS, BitLocker / BitLocker To Go, exFAT, NTFS)
+        // 2. Ağ Bağlantıları (WebDAV, HTTP/HTTPS, NAS/SMB + Saved Network Connections)
+        item {
+            Spacer(modifier = Modifier.height(4.dp))
+            SourcesSectionTitle(
+                title = stringResource(R.string.sources_add_section),
+                accent = CloudCyan
+            )
+        }
+
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(dimens.itemSpacing)) {
+                AddConnectionTile(
+                    icon = Icons.Rounded.Language,
+                    accent = CloudCyan,
+                    title = stringResource(R.string.source_add_webdav_title),
+                    subtitle = stringResource(R.string.source_add_webdav_desc),
+                    testTag = "add_webdav_source_button",
+                    onClick = {
+                        editingWebDavSource = MediaSourceConfig(
+                            id = "",
+                            type = MediaSourceType.WEBDAV,
+                            name = "",
+                            baseUrl = "https://"
+                        )
+                        showWebDavDialog = true
+                    }
+                )
+
+                AddConnectionTile(
+                    icon = Icons.Rounded.Dns,
+                    accent = CinemaAmber,
+                    title = stringResource(R.string.source_add_http_title),
+                    subtitle = stringResource(R.string.source_add_http_desc),
+                    testTag = "add_http_source_button",
+                    onClick = {
+                        editingWebDavSource = MediaSourceConfig(
+                            id = "",
+                            type = MediaSourceType.HTTP_SERVER,
+                            name = "",
+                            baseUrl = "http://"
+                        )
+                        showWebDavDialog = true
+                    }
+                )
+
+                AddConnectionTile(
+                    icon = Icons.Rounded.Storage,
+                    accent = ReelCoral,
+                    title = stringResource(R.string.source_add_smb_title),
+                    subtitle = stringResource(R.string.source_add_smb_desc),
+                    testTag = "add_smb_source_button",
+                    onClick = {
+                        editingSmbSource = MediaSourceConfig(
+                            id = "",
+                            type = MediaSourceType.SMB_NAS,
+                            name = "",
+                            port = 445
+                        )
+                        showSmbDialog = true
+                    }
+                )
+            }
+        }
+
+        if (networkSources.isNotEmpty()) {
+            item {
+                Spacer(modifier = Modifier.height(2.dp))
+                SourcesSectionTitle(
+                    title = stringResource(R.string.sources_saved_section),
+                    accent = CloudCyan
+                )
+            }
+
+            items(networkSources, key = { it.id }) { source ->
+                val isActive = activeSourceId == source.id
+                SavedSourceRowCard(
+                    source = source,
+                    isActive = isActive,
+                    hasPersistedUsbPermission = true,
+                    onClick = { onSelectSource(source.id) },
+                    onRenewUsbPermission = null,
+                    onEdit = if (source.type != MediaSourceType.USB_DIRECT_DISK) {
+                        {
+                            if (source.type == MediaSourceType.SMB_NAS) {
+                                editingSmbSource = source
+                                showSmbDialog = true
+                            } else {
+                                editingWebDavSource = source
+                                showWebDavDialog = true
+                            }
+                        }
+                    } else null,
+                    onDelete = { onDeleteSource(source.id) }
+                )
+            }
+        }
+
+        // 3. USB Özellikleri ve Harici Diskler (Mounted USB/SD + Direct USB Host APFS/BitLocker/exFAT/NTFS)
         item {
             Spacer(modifier = Modifier.height(4.dp))
             Column(
@@ -755,16 +577,64 @@ fun SourcesManagerContent(
             }
         }
 
+        // Directly mounted removable USB drives / SD cards (opened in-app without Android file picker)
+        if (mountedRemovableVolumes.isNotEmpty()) {
+            items(mountedRemovableVolumes, key = { "mounted_usb_${it.id}" }) { vol ->
+                Surface(
+                    onClick = { onOpenMountedVolume(vol) },
+                    shape = RoundedCornerShape(dimens.cardCorner),
+                    color = ObsidianSurface,
+                    border = BorderStroke(1.dp, CinemaAmber.copy(alpha = 0.55f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("source_mounted_usb_${vol.id}")
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(dimens.cardPadding),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(if (dimens.isCompactPhone) 10.dp else 12.dp)
+                    ) {
+                        SourceIconBadge(icon = Icons.Rounded.Usb, accent = CinemaAmber)
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = vol.name,
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            val freeStr = FormatUtils.formatFileSize(vol.freeBytes).ifEmpty { "-" }
+                            val totalStr = FormatUtils.formatFileSize(vol.totalBytes).ifEmpty { "-" }
+                            Text(
+                                text = "${vol.rootPath} • $freeStr boş / $totalStr",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.Rounded.ChevronRight,
+                            contentDescription = null,
+                            tint = CinemaAmber
+                        )
+                    }
+                }
+            }
+        }
+
         if (directUsbDevices.isEmpty()) {
             item {
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(dimens.cardCorner),
                     color = ObsidianSurface,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
-                        modifier = Modifier.padding(14.dp),
+                        modifier = Modifier.padding(dimens.cardPadding),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
@@ -822,40 +692,6 @@ fun SourcesManagerContent(
             }
         }
 
-        // 3. Saved External Network Connections (WebDAV, HTTP/HTTPS, SMB/NAS)
-        if (networkSources.isNotEmpty()) {
-            item {
-                Spacer(modifier = Modifier.height(4.dp))
-                SourcesSectionTitle(
-                    title = stringResource(R.string.sources_saved_section),
-                    accent = CinemaAmber
-                )
-            }
-
-            items(networkSources, key = { it.id }) { source ->
-                val isActive = activeSourceId == source.id
-                SavedSourceRowCard(
-                    source = source,
-                    isActive = isActive,
-                    hasPersistedUsbPermission = true,
-                    onClick = { onSelectSource(source.id) },
-                    onRenewUsbPermission = null,
-                    onEdit = if (source.type != MediaSourceType.USB_DIRECT_DISK) {
-                        {
-                            if (source.type == MediaSourceType.SMB_NAS) {
-                                editingSmbSource = source
-                                showSmbDialog = true
-                            } else {
-                                editingWebDavSource = source
-                                showWebDavDialog = true
-                            }
-                        }
-                    } else null,
-                    onDelete = { onDeleteSource(source.id) }
-                )
-            }
-        }
-
         item {
             Spacer(modifier = Modifier.height(20.dp))
         }
@@ -897,52 +733,6 @@ fun SourcesManagerContent(
                 onSaveSource(config)
             }
         )
-    }
-}
-
-@Composable
-private fun CloudWebDavPresetCard(
-    title: String,
-    accent: Color,
-    testTag: String,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(14.dp),
-        color = ObsidianSurface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = modifier.testTag(testTag)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(10.dp)
-                    .clip(CircleShape)
-                    .background(accent)
-            )
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-            )
-            Icon(
-                imageVector = Icons.Rounded.ChevronRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp)
-            )
-        }
     }
 }
 

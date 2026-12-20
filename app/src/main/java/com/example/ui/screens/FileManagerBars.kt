@@ -1083,18 +1083,6 @@ fun NewTabPickerSheetContent(
             )
         }
 
-        if (isGoogleDriveConnected) {
-            item {
-                NewTabOptionRow(
-                    icon = Icons.Rounded.Cloud,
-                    accent = CinemaAmber,
-                    title = "Google Drive",
-                    subtitle = "Drive'ım dosyalarını yeni sekmede aç",
-                    testTag = "new_tab_google_drive",
-                    onClick = { onOpenSourceTab(MediaSourceConfig.GOOGLE_DRIVE_ID) }
-                )
-            }
-        }
 
         if (mountedVolumes.isNotEmpty()) {
             item {

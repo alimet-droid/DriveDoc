@@ -32,6 +32,7 @@ import com.example.data.sources.LocalDeviceStorageClient
 import com.example.data.sources.UsbStorageClient
 import com.example.data.model.BrowserTab
 import com.example.data.model.DriveDocument
+import com.example.data.model.DriveUser
 import com.example.data.model.DriveVideo
 import com.example.ui.screens.ArchiveViewerScreen
 import com.example.ui.screens.BrowserScreen
@@ -40,7 +41,6 @@ import com.example.ui.screens.EncryptedVaultScreen
 import com.example.ui.screens.ImageViewerScreen
 import com.example.ui.screens.InAppFolderPickerDialog
 import com.example.ui.screens.MoveToVaultPickerDialog
-import com.example.ui.screens.SignInScreen
 import com.example.ui.screens.UnlockVaultPasswordDialog
 import com.example.ui.screens.VideoPlayerScreen
 import com.example.ui.theme.DriveCineTheme
@@ -370,33 +370,18 @@ private fun DriveCineApp(
         }
     }
 
-    when (val currentAuth = authState) {
-        is AuthUiState.SignedOut, AuthUiState.Authorizing -> {
-            SignInScreen(
-                isAuthorizing = currentAuth is AuthUiState.Authorizing,
-                errorMessage = (currentAuth as? AuthUiState.SignedOut)?.errorMessage,
-                actionUrl = (currentAuth as? AuthUiState.SignedOut)?.actionUrl,
-                onConnectGoogleDrive = {
-                    if (activity != null) {
-                        viewModel.startGoogleDriveSignIn(activity)
-                    }
-                },
-                onOpenExternalSources = {
-                    viewModel.enterWithExternalSourcesOnly()
-                },
-                onManualTokenSubmit = { token ->
-                    viewModel.signInWithManualToken(token)
-                }
-            )
-        }
-
-        is AuthUiState.SignedIn -> {
-            val activeVideoSession = playerSession
-            val activePhotoSession = imageSession
-            val activeDocSession = documentSession
-            val activeVault = vaultSession
-            val activeArchive = archiveSession
-            when {
+    val currentUser = (authState as? AuthUiState.SignedIn)?.user ?: DriveUser(
+        displayName = "DriveDoc",
+        emailAddress = "Dahili Hafıza • Ağ • USB",
+        photoLink = null
+    )
+    run {
+        val activeVideoSession = playerSession
+        val activePhotoSession = imageSession
+        val activeDocSession = documentSession
+        val activeVault = vaultSession
+        val activeArchive = archiveSession
+        when {
                 activeDocSession != null -> {
                     DocumentViewerEditorScreen(
                         session = activeDocSession,
@@ -520,8 +505,8 @@ private fun DriveCineApp(
                     }
 
                     BrowserScreen(
-                        user = currentAuth.user,
-                        isGoogleDriveConnected = currentAuth.isGoogleDriveConnected,
+                        user = currentUser,
+                        isGoogleDriveConnected = false,
                         browserState = browserState,
                         thumbnailStates = thumbnailStates,
                         folderCoverStates = folderCoverStates,
@@ -702,7 +687,7 @@ private fun DriveCineApp(
             }
         }
     }
-}
+
 
 private tailrec fun Context?.findActivity(): Activity? = when (this) {
     is Activity -> this

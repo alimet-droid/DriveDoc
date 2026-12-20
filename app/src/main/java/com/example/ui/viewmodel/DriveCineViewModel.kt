@@ -224,24 +224,14 @@ class DriveCineViewModel(application: Application) : AndroidViewModel(applicatio
         get() = networkModule.okHttpClient
 
     private val _authState = MutableStateFlow<AuthUiState>(
-        run {
-            val persistedDriveUser = authManager.getPersistedDriveUser()
-            if (persistedDriveUser != null) {
-                AuthUiState.SignedIn(
-                    user = persistedDriveUser,
-                    isGoogleDriveConnected = true
-                )
-            } else {
-                AuthUiState.SignedIn(
-                    user = DriveUser(
-                        displayName = "Dahili Depolama",
-                        emailAddress = "Yerel ve Bulut Dosya Yöneticisi",
-                        photoLink = null
-                    ),
-                    isGoogleDriveConnected = false
-                )
-            }
-        }
+        AuthUiState.SignedIn(
+            user = DriveUser(
+                displayName = "DriveDoc",
+                emailAddress = "Dahili Hafıza • Ağ • USB",
+                photoLink = null
+            ),
+            isGoogleDriveConnected = false
+        )
     )
     val authState: StateFlow<AuthUiState> = _authState.asStateFlow()
 
@@ -431,7 +421,6 @@ class DriveCineViewModel(application: Application) : AndroidViewModel(applicatio
         refreshDirectUsbDevices()
         refreshCacheSize()
         refreshLocalStorageStats()
-        restorePersistedGoogleDriveSession()
         loadCurrentView(reset = true)
     }
 

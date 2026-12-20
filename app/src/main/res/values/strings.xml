@@ -38,7 +38,7 @@
     <string name="action_sort">Sırala</string>
     <string name="action_view_grid">Izgara görünümü</string>
     <string name="action_view_list">Liste görünümü</string>
-    <string name="action_account">Hesap</string>
+    <string name="action_account">Ayarlar</string>
     <string name="action_sign_out">Çıkış Yap</string>
     <string name="action_clear_thumb_cache">Küçük Resim Önbelleğini Temizle</string>
     <string name="action_retry">Tekrar Dene</string>
@@ -57,7 +57,7 @@
     <string name="empty_folder_desc">Yeni döküman veya klasör oluşturabilir ya da farklı bir kaynak seçebilirsiniz.</string>
     <string name="empty_search_title">Sonuç bulunamadı</string>
     <string name="empty_search_desc">Farklı bir dosya, döküman veya klasör adı deneyin.</string>
-    <string name="error_generic_title">Google Drive\'a ulaşılamadı</string>
+    <string name="error_generic_title">Dosyalara ulaşılamadı</string>
     <string name="error_session_expired">Oturum süresi doldu. Lütfen tekrar bağlanın.</string>
 
     <!-- Video Player -->
@@ -121,12 +121,12 @@
     <string name="player_filter_contrast">Kontrast</string>
     <string name="player_filter_saturation">Renk Canlılığı</string>
     <string name="player_subtitles_title">Altyazı ve Ses İzleri</string>
-    <string name="player_subtitles_subtitle">Gömülü, Drive klasöründeki veya cihazdaki altyazıları seçin</string>
+    <string name="player_subtitles_subtitle">Gömülü, klasördeki veya cihazdaki altyazıları seçin</string>
     <string name="player_subtitles_off">Altyazı Kapalı</string>
     <string name="player_subtitles_embedded_section">Video İçi Altyazılar</string>
-    <string name="player_subtitles_drive_section">Google Drive Klasöründeki Altyazılar</string>
+    <string name="player_subtitles_drive_section">Klasördeki Altyazılar</string>
     <string name="player_subtitles_scanning_drive">Klasördeki altyazılar taranıyor…</string>
-    <string name="player_subtitle_source_drive">Drive Altyazısı</string>
+    <string name="player_subtitle_source_drive">Klasör Altyazısı</string>
     <string name="player_subtitle_source_local">Cihazdan Eklendi</string>
     <string name="player_subtitle_add_local">Cihazdan Altyazı Ekle (.srt / .vtt / .ass)</string>
     <string name="player_subtitle_size_label">Altyazı Boyutu</string>
@@ -176,11 +176,9 @@
     <string name="grid_size_preset_5">Mini (5)</string>
 
     <string name="signin_connect_external_sources">Dahili Depolama / NAS / WebDAV / USB ile Devam Et</string>
-    <string name="sources_cloud_section">Bulut Depolama</string>
-    <string name="sources_internal_storage_section">Dahili Depolama</string>
-    <string name="sources_add_section">Ağ Bağlantısı Ekle</string>
-    <string name="sources_saved_section">Kayıtlı Ağ Bağlantılarım</string>
-    <string name="sources_drive_connect_hint">Google Drive hesabınızı bağlayın</string>
+    <string name="sources_internal_storage_section">Dahili Hafıza</string>
+    <string name="sources_add_section">Ağ Bağlantıları</string>
+    <string name="sources_saved_section">Kayıtlı Ağ Bağlantıları</string>
     <string name="source_add_webdav_title">WebDAV Sunucusu (HTTP / HTTPS)</string>
     <string name="source_add_webdav_desc">Nextcloud, Synology, QNAP veya herhangi bir http:// / https:// WebDAV bağlantısı</string>
     <string name="source_add_http_title">HTTP / HTTPS Dizin Sunucusu</string>
@@ -193,7 +191,7 @@
     <string name="source_pick_internal_media_desc">Dahili depolamadaki video ve fotoğrafları hızlıca seçip oynat</string>
     <string name="usb_perm_active_badge">Kalıcı İzin Aktif</string>
     <string name="usb_perm_renew_badge">İzin Yenile</string>
-    <string name="sources_direct_usb_section">Doğrudan USB Diskler (APFS Şifreli / BitLocker)</string>
+    <string name="sources_direct_usb_section">USB Özellikleri ve Harici Diskler</string>
     <string name="sources_direct_usb_scan_btn">USB Tara</string>
     <string name="sources_direct_usb_empty_title">Bağlı ham USB disk algılanmadı</string>
     <string name="sources_direct_usb_empty_desc">OTG kablosu ile APFS (Şifreli), BitLocker, exFAT veya NTFS USB diskinizi bağlayın ve USB Tara\'ya dokunun.</string>

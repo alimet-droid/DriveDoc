@@ -63,6 +63,7 @@ import androidx.compose.material.icons.rounded.People
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.StopCircle
 import androidx.compose.material.icons.rounded.VideoLibrary
 import androidx.compose.material.icons.rounded.VideocamOff
@@ -457,7 +458,7 @@ fun BrowserScreen(
                                         overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
-                                        text = "Google Drive • WebDAV • NAS • Dahili • USB",
+                                        text = "Dahili Hafıza • WebDAV • HTTP • NAS • USB",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 1,
@@ -671,31 +672,11 @@ fun BrowserScreen(
                                 onClick = { showAccountSheet = true },
                                 modifier = Modifier.testTag("account_button")
                             ) {
-                                if (!user.photoLink.isNullOrBlank()) {
-                                    AsyncImage(
-                                        model = user.photoLink,
-                                        contentDescription = stringResource(R.string.action_account),
-                                        contentScale = ContentScale.Crop,
-                                        modifier = Modifier
-                                            .size(28.dp)
-                                            .clip(CircleShape)
-                                    )
-                                } else {
-                                    Surface(
-                                        shape = CircleShape,
-                                        color = CinemaAmberContainer,
-                                        modifier = Modifier.size(28.dp)
-                                    ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            Icon(
-                                                imageVector = Icons.Rounded.Person,
-                                                contentDescription = stringResource(R.string.action_account),
-                                                tint = CinemaAmber,
-                                                modifier = Modifier.size(18.dp)
-                                            )
-                                        }
-                                    }
-                                }
+                                Icon(
+                                    imageVector = Icons.Rounded.Settings,
+                                    contentDescription = stringResource(R.string.action_account),
+                                    tint = MaterialTheme.colorScheme.onBackground
+                                )
                             }
                         }
                     )
@@ -739,8 +720,6 @@ fun BrowserScreen(
                 ) {
                     if (browserState.activeTab == BrowserTab.SOURCES) {
                         SourcesManagerContent(
-                            user = user,
-                            isGoogleDriveConnected = isGoogleDriveConnected,
                             activeSourceId = browserState.activeSourceId,
                             localStorageStats = localStorageStats,
                             mountedRemovableVolumes = mountedRemovableVolumes,
@@ -751,7 +730,6 @@ fun BrowserScreen(
                             hasUsbTreePermission = hasUsbTreePermission,
                             onRequestAllFilesAccess = onRequestAllFilesAccess,
                             onOpenMountedVolume = { vol -> onOpenMountedVolume(vol, false) },
-                            onConnectGoogleDrive = onConnectGoogleDrive,
                             onSelectSource = onSelectSource,
                             onSaveSource = onSaveSource,
                             onDeleteSource = onDeleteSource,
@@ -1370,7 +1348,6 @@ fun BrowserScreen(
             containerColor = ObsidianSurfaceElevated
         ) {
             AccountSheetContent(
-                user = user,
                 cacheSizeBytes = browserState.thumbCacheSizeBytes,
                 useExternalPlayer = useExternalPlayer,
                 onSetUseExternalPlayer = onSetUseExternalPlayer,
@@ -1381,10 +1358,6 @@ fun BrowserScreen(
                 onClearCache = {
                     showAccountSheet = false
                     onClearThumbnailCache()
-                },
-                onSignOut = {
-                    showAccountSheet = false
-                    onSignOut()
                 }
             )
         }
@@ -1891,37 +1864,6 @@ private fun DriveNavigationBar(
             modifier = Modifier.testTag("nav_tab_all_videos")
         )
         NavigationBarItem(
-            selected = activeTab == BrowserTab.SHARED,
-            onClick = { onSelectTab(BrowserTab.SHARED) },
-            icon = {
-                Icon(
-                    imageVector = if (activeTab == BrowserTab.SHARED) {
-                        Icons.Rounded.People
-                    } else {
-                        Icons.Outlined.PeopleOutline
-                    },
-                    contentDescription = stringResource(R.string.nav_shared),
-                    modifier = Modifier.size(dimens.navIconSize)
-                )
-            },
-            label = {
-                Text(
-                    text = stringResource(R.string.nav_shared),
-                    style = MaterialTheme.typography.labelSmall,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            },
-            colors = NavigationBarItemDefaults.colors(
-                selectedIconColor = CinemaAmber,
-                selectedTextColor = CinemaAmber,
-                indicatorColor = CinemaAmberContainer,
-                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-            ),
-            modifier = Modifier.testTag("nav_tab_shared")
-        )
-        NavigationBarItem(
             selected = activeTab == BrowserTab.SOURCES,
             onClick = { onSelectTab(BrowserTab.SOURCES) },
             icon = {
@@ -1999,26 +1941,6 @@ private fun DriveNavigationRail(
                 )
             },
             label = { Text(stringResource(R.string.nav_all_videos)) },
-            colors = NavigationRailItemDefaults.colors(
-                selectedIconColor = CinemaAmber,
-                selectedTextColor = CinemaAmber,
-                indicatorColor = CinemaAmberContainer
-            )
-        )
-        NavigationRailItem(
-            selected = activeTab == BrowserTab.SHARED,
-            onClick = { onSelectTab(BrowserTab.SHARED) },
-            icon = {
-                Icon(
-                    imageVector = if (activeTab == BrowserTab.SHARED) {
-                        Icons.Rounded.People
-                    } else {
-                        Icons.Outlined.PeopleOutline
-                    },
-                    contentDescription = stringResource(R.string.nav_shared)
-                )
-            },
-            label = { Text(stringResource(R.string.nav_shared)) },
             colors = NavigationRailItemDefaults.colors(
                 selectedIconColor = CinemaAmber,
                 selectedTextColor = CinemaAmber,
@@ -2351,13 +2273,11 @@ private fun BrowserErrorState(
 
 @Composable
 private fun AccountSheetContent(
-    user: DriveUser,
     cacheSizeBytes: Long,
     useExternalPlayer: Boolean,
     onSetUseExternalPlayer: (Boolean) -> Unit,
     onRefresh: () -> Unit,
-    onClearCache: () -> Unit,
-    onSignOut: () -> Unit
+    onClearCache: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -2370,44 +2290,31 @@ private fun AccountSheetContent(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            if (!user.photoLink.isNullOrBlank()) {
-                AsyncImage(
-                    model = user.photoLink,
-                    contentDescription = user.displayName,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                )
-            } else {
-                Surface(
-                    shape = CircleShape,
-                    color = CinemaAmberContainer,
-                    modifier = Modifier.size(48.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Rounded.Person,
-                            contentDescription = null,
-                            tint = CinemaAmber,
-                            modifier = Modifier.size(26.dp)
-                        )
-                    }
+            Surface(
+                shape = CircleShape,
+                color = CinemaAmberContainer,
+                modifier = Modifier.size(44.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.Rounded.Settings,
+                        contentDescription = null,
+                        tint = CinemaAmber,
+                        modifier = Modifier.size(22.dp)
+                    )
                 }
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = user.displayName,
+                    text = stringResource(R.string.app_name),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                if (user.emailAddress.isNotBlank()) {
-                    Text(
-                        text = user.emailAddress,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                Text(
+                    text = "Dahili Hafıza • WebDAV • NAS • USB",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
 
@@ -2499,45 +2406,20 @@ private fun AccountSheetContent(
             }
         }
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        OutlinedButton(
+            onClick = onRefresh,
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("sheet_refresh_button")
         ) {
-            OutlinedButton(
-                onClick = onRefresh,
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier
-                    .weight(1f)
-                    .testTag("sheet_refresh_button")
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Refresh,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(stringResource(R.string.action_refresh))
-            }
-
-            Button(
-                onClick = onSignOut,
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.errorContainer,
-                    contentColor = MaterialTheme.colorScheme.error
-                ),
-                modifier = Modifier
-                    .weight(1f)
-                    .testTag("sign_out_button")
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.Logout,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(stringResource(R.string.action_sign_out))
-            }
+            Icon(
+                imageVector = Icons.Rounded.Refresh,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(stringResource(R.string.action_refresh))
         }
     }
 }
