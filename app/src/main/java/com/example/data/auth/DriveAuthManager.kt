@@ -297,8 +297,14 @@ class DriveAuthManager(
                 DriveAuthOutcome.Failed("Google Drive erişim anahtarı döndürülmedi.")
             }
         } catch (e: ApiException) {
+            val friendlyMessage = when (e.statusCode) {
+                8 -> "Yetkilendirme tamamlanamadı (Kod: 8). APK imza anahtarı (SHA-1) veya google-services.json OAuth yapılandırması eşleşmiyor olabilir; GitHub Secrets ayarlarını kontrol edin veya erişim anahtarı ile bağlanın."
+                10 -> "Google OAuth istemcisi bu APK imzası (SHA-1) için doğrulanamadı (Kod: 10)."
+                16 -> "Google Drive yetkilendirmesi iptal edildi."
+                else -> "Yetkilendirme tamamlanamadı (Kod: ${e.statusCode})."
+            }
             DriveAuthOutcome.Failed(
-                "Yetkilendirme tamamlanamadı (Kod: ${e.statusCode}).",
+                friendlyMessage,
                 e.statusCode
             )
         } catch (e: Exception) {
